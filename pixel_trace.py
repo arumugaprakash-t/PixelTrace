@@ -1,0 +1,211 @@
+"""
+PixelTrace - Image Forensics Engine
+
+Main orchestrator that coordinates multiple forensic analysis modules
+using the Strategy Pattern for extensibility.
+"""
+
+import json
+import os
+from datetime import datetime
+from pathlib import Path
+from typing import List, Dict
+
+from analyzers.base_analyzer import PixelAnalyzer
+from analyzers.ela_analyzer import ELAAnalyzer
+from utils.image_loader import ImageLoader, ImageLoadError
+
+
+class PixelTraceEngine:
+    """
+    Main orchestrator for the PixelTrace forensics engine.
+
+    Manages a collection of analyzer plugins and coordinates
+    the execution of forensic scans on images.
+    """
+
+    def __init__(self):
+        """Initialize the engine with available analyzers."""
+        self.analyzers: List[PixelAnalyzer] = []
+        self._register_default_analyzers()
+
+    def _register_default_analyzers(self) -> None:
+        """
+        Register all default analyzer modules.
+
+        To add new analyzers, simply instantiate and append them here.
+        """
+        # Register ELA analyzer
+        self.analyzers.append(ELAAnalyzer(quality=90, scale=10))
+
+        # Future analyzers can be added here:
+        # self.analyzers.append(MetadataAnalyzer())
+        # self.analyzers.append(CloningDetector())
+        # self.analyzers.append(DeepLearningAnalyzer())
+
+    def register_analyzer(self, analyzer: PixelAnalyzer) -> None:
+        """
+        Dynamically register a custom analyzer.
+
+        Args:
+            analyzer: Instance of a class that implements PixelAnalyzer
+        """
+        if not isinstance(analyzer, PixelAnalyzer):
+            raise TypeError("Analyzer must inherit from PixelAnalyzer")
+        self.analyzers.append(analyzer)
+
+    def run_full_scan(self, image_path: str, output_folder: str = "./output") -> Dict:
+        """
+        Execute a comprehensive forensic scan using all registered analyzers.
+
+        Args:
+            image_path: Path to the image file to analyze
+            output_folder: Directory to store analysis results and artifacts
+
+        Returns:
+            Dictionary containing aggregated results from all analyzers
+
+        Raises:
+            ImageLoadError: If image validation fails
+        """
+        # Validate image first
+        ImageLoader.validate_image_path(image_path)
+
+        # Create output folder if it doesn't exist
+        ImageLoader.ensure_output_dir(output_folder)
+
+        # Get image metadata
+        image_info = ImageLoader.get_image_info(image_path)
+
+        # Initialize results structure
+        results = {
+            'scan_metadata': {
+                'timestamp': datetime.now().isoformat(),
+                'image_path': os.path.abspath(image_path),
+                'output_folder': os.path.abspath(output_folder),
+                'total_analyzers': len(self.analyzers)
+            },
+            'image_info': image_info,
+            'analyzer_results': [],
+            'summary': {}
+        }
+
+        print(f"\n{'='*60}")
+        print(f"PixelTrace Forensic Scan")
+        print(f"{'='*60}")
+        print(f"Image: {image_info['filename']}")
+        print(f"Size: {image_info['width']}x{image_info['height']}")
+        print(f"Format: {image_info['format']}")
+        print(f"Running {len(self.analyzers)} analyzer(s)...\n")
+
+        # Run each analyzer
+        scores = []
+        for analyzer in self.analyzers:
+            analyzer_name = analyzer.get_analyzer_name()
+            print(f"[*] Running {analyzer_name}...")
+
+            try:
+                result = analyzer.scan(image_path, output_folder)
+                results['analyzer_results'].append(result)
+                scores.append(result['score'])
+
+                print(f"    Score: {result['score']:.3f}")
+                if 'evidence_path' in result and result['evidence_path']:
+                    evidence_file = Path(result['evidence_path']).name
+                    print(f"    Evidence: {evidence_file}")
+
+            except Exception as e:
+                error_result = {
+                    'module_name': analyzer_name,
+                    'error': str(e),
+                    'score': None
+                }
+                results['analyzer_results'].append(error_result)
+                print(f"    ERROR: {str(e)}")
+
+        # Calculate summary statistics
+        if scores:
+            results['summary'] = {
+                'overall_score': sum(scores) / len(scores),
+                'max_score': max(scores),
+                'min_score': min(scores),
+                'total_modules_run': len(scores),
+                'verdict': self._get_verdict(sum(scores) / len(scores))
+            }
+        else:
+            results['summary'] = {
+                'overall_score': 0.0,
+                'verdict': 'Analysis failed - no modules completed successfully'
+            }
+
+        # Save report to JSON
+        report_path = os.path.join(output_folder, 'trace_report.json')
+        with open(report_path, 'w', encoding='utf-8') as f:
+            json.dump(results, f, indent=2, ensure_ascii=False)
+
+        print(f"\n{'='*60}")
+        print(f"Overall Score: {results['summary']['overall_score']:.3f}")
+        print(f"Verdict: {results['summary']['verdict']}")
+        print(f"{'='*60}")
+        print(f"\nReport saved to: {report_path}\n")
+
+        return results
+
+    def _get_verdict(self, overall_score: float) -> str:
+        """
+        Provide overall verdict based on aggregated score.
+
+        Args:
+            overall_score: Average score from all analyzers (0.0-1.0)
+
+        Returns:
+            Human-readable verdict
+        """
+        if overall_score < 0.3:
+            return "LIKELY AUTHENTIC - Low manipulation indicators"
+        elif overall_score < 0.6:
+            return "SUSPICIOUS - Moderate manipulation indicators detected"
+        else:
+            return "LIKELY MANIPULATED - High confidence forgery indicators"
+
+    def list_analyzers(self) -> List[str]:
+        """
+        Get list of registered analyzer names.
+
+        Returns:
+            List of analyzer class names
+        """
+        return [analyzer.get_analyzer_name() for analyzer in self.analyzers]
+
+
+def main():
+    """
+    Entry point for command-line usage.
+    """
+    # Initialize the engine
+    engine = PixelTraceEngine()
+
+    print("PixelTrace Image Forensics Engine v1.0")
+    print(f"Loaded analyzers: {', '.join(engine.list_analyzers())}\n")
+
+    # Example usage - replace with your test image
+    test_image_path = "./test_image.jpg"
+
+    if os.path.exists(test_image_path):
+        try:
+            results = engine.run_full_scan(
+                image_path=test_image_path,
+                output_folder="./forensic_output"
+            )
+        except ImageLoadError as e:
+            print(f"Error: {e}")
+    else:
+        print(f"Test image not found: {test_image_path}")
+        print("\nUsage Example:")
+        print("  from pixel_trace import PixelTraceEngine")
+        print("  engine = PixelTraceEngine()")
+        print("  results = engine.run_full_scan('path/to/image.jpg', './output')")
+
+
+if __name__ == "__main__":
+    main()
