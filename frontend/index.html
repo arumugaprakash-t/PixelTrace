@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelTrace | Image Forensics Engine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <div class="logo">
+                <span class="bracket">[</span>
+                <span class="title">PIXEL</span><span class="accent">TRACE</span>
+                <span class="bracket">]</span>
+            </div>
+            <div class="subtitle">Image Forensics Analysis Engine</div>
+            <div class="status-indicator">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="apiStatus">Connecting...</span>
+            </div>
+        </header>
+
+        <!-- Upload Section -->
+        <section class="upload-section">
+            <div class="upload-container">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">&#x1F4C1;</div>
+                    <h2>Drop Image Here</h2>
+                    <p>or click to browse</p>
+                    <input type="file" id="fileInput" accept="image/*" hidden>
+                    <div class="supported-formats">
+                        Supported: JPG, PNG, BMP, TIFF, WEBP
+                    </div>
+                </div>
+
+                <div class="file-info" id="fileInfo" style="display: none;">
+                    <div class="info-header">Selected File:</div>
+                    <div class="info-content">
+                        <span id="fileName"></span>
+                        <span id="fileSize"></span>
+                    </div>
+                    <button class="btn-scan" id="scanButton">
+                        <span class="btn-text">&#x1F50D; Initiate Scan</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Section -->
+        <section class="loading-section" id="loadingSection" style="display: none;">
+            <div class="loader">
+                <div class="loader-bar"></div>
+                <div class="loader-bar"></div>
+                <div class="loader-bar"></div>
+            </div>
+            <div class="loading-text">Analyzing Image...</div>
+            <div class="loading-subtext" id="loadingSubtext">Running forensic modules</div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-section" id="resultsSection" style="display: none;">
+            <div class="results-header">
+                <h2>&#x1F4CA; Forensic Analysis Report</h2>
+                <div class="verdict-container">
+                    <div class="verdict-label">Overall Verdict:</div>
+                    <div class="verdict-value" id="verdict">--</div>
+                </div>
+                <div class="score-container">
+                    <div class="score-label">Manipulation Score:</div>
+                    <div class="score-value" id="overallScore">0.000</div>
+                    <div class="score-bar">
+                        <div class="score-fill" id="scoreFill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Image Info -->
+            <div class="info-panel" id="imageInfoPanel">
+                <div class="panel-header">&#x1F5BC; Image Information</div>
+                <div class="panel-content" id="imageInfo"></div>
+            </div>
+
+            <!-- Analyzer Results -->
+            <div class="analyzers-container" id="analyzersContainer">
+                <!-- Analyzer cards will be dynamically inserted here -->
+            </div>
+        </section>
+
+        <!-- Error Section -->
+        <section class="error-section" id="errorSection" style="display: none;">
+            <div class="error-icon">&#x26A0;</div>
+            <div class="error-title">Analysis Failed</div>
+            <div class="error-message" id="errorMessage"></div>
+            <button class="btn-retry" id="retryButton">Try Again</button>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-text">
+                Powered by PixelTrace Engine v1.0 | Strategy Pattern Architecture
+            </div>
+        </footer>
+    </div>
+
+    <script src="client.js"></script>
+</body>
+</html>

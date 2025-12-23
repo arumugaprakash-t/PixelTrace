@@ -13,6 +13,7 @@ from typing import List, Dict
 
 from analyzers.base_analyzer import PixelAnalyzer
 from analyzers.ela_analyzer import ELAAnalyzer
+from analyzers.metadata_analyzer import MetadataAnalyzer
 from utils.image_loader import ImageLoader, ImageLoadError
 
 
@@ -38,8 +39,10 @@ class PixelTraceEngine:
         # Register ELA analyzer
         self.analyzers.append(ELAAnalyzer(quality=90, scale=10))
 
+        # Register Metadata analyzer
+        self.analyzers.append(MetadataAnalyzer())
+
         # Future analyzers can be added here:
-        # self.analyzers.append(MetadataAnalyzer())
         # self.analyzers.append(CloningDetector())
         # self.analyzers.append(DeepLearningAnalyzer())
 
