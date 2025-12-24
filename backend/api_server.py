@@ -138,7 +138,7 @@ def scan_image():
         for result in results.get('analyzer_results', []):
             if result.get('evidence_path'):
                 evidence_filename = Path(result['evidence_path']).name
-                result['evidence_url'] = f"/api/reports/{evidence_filename}"
+                result['evidence_url'] = f"/reports/{evidence_filename}"
 
         # Clean up uploaded file after processing
         if os.path.exists(upload_path):
@@ -238,4 +238,4 @@ if __name__ == '__main__':
     print("=" * 60)
     print()
 
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(debug=True, host='0.0.0.0', port=5001)

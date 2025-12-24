@@ -13,8 +13,15 @@ from typing import List, Dict
 
 from analyzers.base_analyzer import PixelAnalyzer
 from analyzers.ela_analyzer import ELAAnalyzer
+from analyzers.ela_analyzer_v2 import ELAAnalyzerV2
 from analyzers.metadata_analyzer import MetadataAnalyzer
+from analyzers.noise_analyzer import NoiseAnalyzer
+from analyzers.clone_analyzer import CloneAnalyzer
+from analyzers.pca_analyzer import PCAAnalyzer
+from analyzers.ai_gen_analyzer import AIGeneratedAnalyzer
+from analyzers.splicing_analyzer import SplicingAnalyzer
 from utils.image_loader import ImageLoader, ImageLoadError
+from verdict_engine import VerdictEngine
 
 
 class PixelTraceEngine:
@@ -36,15 +43,26 @@ class PixelTraceEngine:
 
         To add new analyzers, simply instantiate and append them here.
         """
-        # Register ELA analyzer
-        self.analyzers.append(ELAAnalyzer(quality=90, scale=10))
+        # Register Enhanced ELA analyzer V2 (with localized detection)
+        self.analyzers.append(ELAAnalyzerV2(qualities=[90, 95, 85], scale=15))
 
-        # Register Metadata analyzer
+        # Register Metadata analyzer (fixed scoring logic)
         self.analyzers.append(MetadataAnalyzer())
 
-        # Future analyzers can be added here:
-        # self.analyzers.append(CloningDetector())
-        # self.analyzers.append(DeepLearningAnalyzer())
+        # Register Noise Variance analyzer (detects cloning/healing/smoothing)
+        self.analyzers.append(NoiseAnalyzer(window_size=25, threshold_factor=2.0))
+
+        # Register Clone Detection analyzer (copy-move forgery detection)
+        self.analyzers.append(CloneAnalyzer(nfeatures=2000, ratio_threshold=0.75, min_distance=30))
+
+        # Register PCA Anomaly analyzer (detects statistical inconsistencies)
+        self.analyzers.append(PCAAnalyzer(block_size=16, n_components=3))
+
+        # Register AI Generation Detection analyzer (detects Midjourney/DALL-E/Stable Diffusion)
+        self.analyzers.append(AIGeneratedAnalyzer(model_name="dima806/deepfake_vs_real_image_detection"))
+
+        # Register Deep Splicing Detection analyzer (ResNet-based forensic model)
+        self.analyzers.append(SplicingAnalyzer(weights_path="backend/weights/splicing_weights.pth"))
 
     def register_analyzer(self, analyzer: PixelAnalyzer) -> None:
         """
@@ -126,19 +144,41 @@ class PixelTraceEngine:
                 results['analyzer_results'].append(error_result)
                 print(f"    ERROR: {str(e)}")
 
-        # Calculate summary statistics
+        # Calculate unified verdict using VerdictEngine
         if scores:
+            # Get verdict from VerdictEngine
+            verdict = VerdictEngine.calculate_verdict(results['analyzer_results'])
+
+            # Build comprehensive summary
             results['summary'] = {
+                # Legacy fields (for backward compatibility)
                 'overall_score': sum(scores) / len(scores),
                 'max_score': max(scores),
                 'min_score': min(scores),
                 'total_modules_run': len(scores),
-                'verdict': self._get_verdict(sum(scores) / len(scores))
+                'verdict': self._get_verdict(sum(scores) / len(scores)),
+
+                # New unified verdict system
+                'risk_score': verdict['score'],
+                'risk_verdict': verdict['text'],
+                'risk_color': verdict['color'],
+                'triggers': verdict['triggers'],
+                'breakdown': verdict['breakdown'],
+                'confidence': VerdictEngine.get_confidence_level(verdict['score']),
+                'recommendation': VerdictEngine.get_recommendation(verdict['score']),
+                'methodology': verdict['methodology']
             }
         else:
             results['summary'] = {
                 'overall_score': 0.0,
-                'verdict': 'Analysis failed - no modules completed successfully'
+                'verdict': 'Analysis failed - no modules completed successfully',
+                'risk_score': 0,
+                'risk_verdict': 'Analysis Failed',
+                'risk_color': 'gray',
+                'triggers': ['No analyzers completed successfully'],
+                'breakdown': {},
+                'confidence': 'N/A',
+                'recommendation': 'Unable to analyze image'
             }
 
         # Save report to JSON
@@ -147,8 +187,16 @@ class PixelTraceEngine:
             json.dump(results, f, indent=2, ensure_ascii=False)
 
         print(f"\n{'='*60}")
-        print(f"Overall Score: {results['summary']['overall_score']:.3f}")
-        print(f"Verdict: {results['summary']['verdict']}")
+        print(f"UNIFIED VERDICT")
+        print(f"{'='*60}")
+        print(f"Risk Score: {results['summary']['risk_score']}/100")
+        print(f"Verdict: {results['summary']['risk_verdict']}")
+        print(f"Confidence: {results['summary']['confidence']}")
+        print(f"\nKey Triggers:")
+        for trigger in results['summary']['triggers'][:3]:  # Show top 3 triggers
+            print(f"  - {trigger}")
+        print(f"\n{'='*60}")
+        print(f"Legacy Average Score: {results['summary']['overall_score']:.3f}")
         print(f"{'='*60}")
         print(f"\nReport saved to: {report_path}\n")
 

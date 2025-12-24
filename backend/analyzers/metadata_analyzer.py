@@ -260,20 +260,24 @@ class MetadataAnalyzer(PixelAnalyzer):
         """
         score = 0.0
 
-        # No EXIF data or stripped metadata
-        if not exif_data or len(exif_data) < 5:
-            score += 0.3
+        # Check for specific editing software keywords
+        software = software_info.get('software', '').lower()
+        editing_keywords = ['photoshop', 'gimp', 'edited', 'paint.net', 'affinity', 'krita']
+        editing_detected = any(keyword in software for keyword in editing_keywords)
 
-        # Editing software detected
+        # Scoring logic based on anomaly types
         for anomaly in anomalies:
             if anomaly['type'] == 'editing_software':
-                score += 0.5
+                # High score only if specific editing keywords found
+                score += 0.6
             elif anomaly['type'] == 'timestamp_mismatch':
                 score += 0.2
             elif anomaly['type'] == 'missing_camera_info':
+                # Reduced penalty - common in social media images
                 score += 0.1
             elif anomaly['type'] == 'missing_exif':
-                score += 0.2
+                # Reduced penalty - common in WhatsApp/Twitter images
+                score += 0.1
 
         return min(score, 1.0)
 

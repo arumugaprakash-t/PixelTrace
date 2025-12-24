@@ -62,7 +62,12 @@
         <!-- Results Section -->
         <section class="results-section" id="resultsSection" style="display: none;">
             <div class="results-header">
-                <h2>&#x1F4CA; Forensic Analysis Report</h2>
+                <div class="header-top">
+                    <h2>&#x1F4CA; Forensic Analysis Report</h2>
+                    <button class="btn-new-scan" id="newScanButton">
+                        <span>&#x1F504; Upload New Image</span>
+                    </button>
+                </div>
                 <div class="verdict-container">
                     <div class="verdict-label">Overall Verdict:</div>
                     <div class="verdict-value" id="verdict">--</div>
@@ -70,9 +75,6 @@
                 <div class="score-container">
                     <div class="score-label">Manipulation Score:</div>
                     <div class="score-value" id="overallScore">0.000</div>
-                    <div class="score-bar">
-                        <div class="score-fill" id="scoreFill"></div>
-                    </div>
                 </div>
             </div>
 
@@ -80,6 +82,14 @@
             <div class="info-panel" id="imageInfoPanel">
                 <div class="panel-header">&#x1F5BC; Image Information</div>
                 <div class="panel-content" id="imageInfo"></div>
+            </div>
+
+            <!-- Uploaded Image Preview -->
+            <div class="uploaded-image-panel" id="uploadedImagePanel">
+                <div class="panel-header">&#x1F4F8; Uploaded Image</div>
+                <div class="uploaded-image-container">
+                    <img id="uploadedImagePreview" class="uploaded-image" alt="Uploaded image preview">
+                </div>
             </div>
 
             <!-- Analyzer Results -->
