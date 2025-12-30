@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# Flask
+instance/
+.webassets-cache
+
+# Logs
+*.log
+backend.log
+frontend.log
+
+# PIDs
+*.pid
+backend.pid
+frontend.pid
+
+# Evidence files (auto-deleted after 1 hour)
+static/evidence/*
+!static/evidence/.gitkeep
+
+# Temp files (system managed, auto-deleted)
+tmp/
+*.tmp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
