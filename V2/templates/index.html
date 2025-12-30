@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelTrace | Forensic Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Space+Grotesk:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="logo">
+                <span class="logo-icon">Target</span>
+                <h1>PixelTrace</h1>
+            </div>
+            <p class="subtitle">AI-Powered Image Authenitcation System</p>
+        </header>
+
+        <main>
+            <!-- Upload Section -->
+            <section class="upload-section" id="upload-section">
+                <div class="drop-zone" id="drop-zone">
+                    <div class="upload-content">
+                        <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                            </path>
+                        </svg>
+                        <h3>Drop text image to analyze</h3>
+                        <p>or <span class="browse-link">browse files</span></p>
+                        <input type="file" id="file-input" accept="image/*" hidden>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading State -->
+            <div class="loading-state hidden" id="loading-state">
+                <div class="scanner"></div>
+                <p>Analyzing Artifacts...</p>
+            </div>
+
+            <!-- Results Section -->
+            <section class="results-section hidden" id="results-section">
+                <div class="dashboard-grid">
+                    <!-- Main Viewer -->
+                    <div class="image-viewer card">
+                        <div class="viewer-header">
+                            <h2>Analysis View</h2>
+                            <div class="toggle-switch">
+                                <span>RGB</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="view-toggle">
+                                    <span class="slider round"></span>
+                                </label>
+                                <span>ELA</span>
+                            </div>
+                        </div>
+                        <div class="image-container">
+                            <img id="source-image" src="" alt="Source Image" class="active">
+                            <img id="ela-image" src="" alt="ELA Visualization">
+                        </div>
+                    </div>
+
+                    <!-- Metrics Panel -->
+                    <div class="metrics-panel">
+                        <!-- Verdict Card -->
+                        <div class="card verdict-card" id="verdict-card">
+                            <h3>Final Verdict</h3>
+                            <div class="verdict-display">
+                                <span class="verdict-text" id="verdict-text">--</span>
+                            </div>
+                            <div class="confidence-bar-container">
+                                <div class="confidence-label">
+                                    <span>Confidence</span>
+                                    <span id="confidence-val">0%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="confidence-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Score Card -->
+                        <div class="card score-card">
+                            <h3>Authenticity Score</h3>
+                            <div class="score-circle">
+                                <svg class="progress-ring" width="120" height="120">
+                                    <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.1)"
+                                        stroke-width="8" fill="transparent" r="52" cx="60" cy="60" />
+                                    <circle class="progress-ring__circle" id="score-ring" stroke="var(--primary)"
+                                        stroke-width="8" fill="transparent" r="52" cx="60" cy="60" />
+                                </svg>
+                                <div class="score-value">
+                                    <span id="score-text">0</span>
+                                    <span class="unit">/100</span>
+                                </div>
+                            </div>
+                            <p class="score-desc">Higher score suggests higher probability of being REAL.</p>
+                        </div>
+
+                        <!-- Feedback Section -->
+                        <div class="feedback-section hidden" id="feedback-section">
+                            <h4>Is this correct?</h4>
+                            <div class="feedback-buttons">
+                                <button class="btn-correct" onclick="handleFeedback(true)">👍 Yes</button>
+                                <button class="btn-wrong" onclick="toggleCorrectionOptions()">👎 No</button>
+                            </div>
+                            <div class="correction-options hidden" id="correction-options">
+                                <p>Help me learn. This image is:</p>
+                                <button class="btn-teach-real" onclick="sendFeedback('REAL')">Actually REAL</button>
+                                <button class="btn-teach-fake" onclick="sendFeedback('FAKE')">Actually FAKE</button>
+                            </div>
+                        </div>
+
+                        <button class="reset-btn" id="reset-btn">Analyze New Image</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>

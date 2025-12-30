@@ -24,7 +24,7 @@ class PixelAnalyzer(ABC):
 
         Args:
             image_path: Full path to the image file to analyze
-            output_dir: Directory where analysis artifacts should be saved
+            output_dir: Directory where analysis artifacts should be saved (can be None if saving is disabled)
 
         Returns:
             Dictionary containing:

@@ -138,10 +138,12 @@ class PCAAnalyzer(PixelAnalyzer):
             anomaly_percentage, explained_variance
         )
 
-        # Step 8: Create visualization heatmap
-        heatmap_path = self._create_heatmap(
-            error_map, image_path, output_dir
-        )
+        # Step 8: Create visualization heatmap (Only if output dir is provided)
+        heatmap_path = None
+        if output_dir:
+            heatmap_path = self._create_heatmap(
+                error_map, image_path, output_dir
+            )
 
         return {
             'score': float(score),
@@ -308,17 +310,19 @@ class PCAAnalyzer(PixelAnalyzer):
         Returns:
             Result dictionary with minimal score
         """
-        # Create empty heatmap
-        image = cv2.imread(image_path)
-        text_img = image.copy()
-        cv2.putText(text_img, "Insufficient Data for PCA", (50, 50),
-                   cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+        # Create empty heatmap (Only if output dir is provided)
+        output_path = None
+        if output_dir:
+            image = cv2.imread(image_path)
+            text_img = image.copy()
+            cv2.putText(text_img, "Insufficient Data for PCA", (50, 50),
+                       cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
 
-        input_filename = Path(image_path).stem
-        unique_id = str(uuid.uuid4())[:8]
-        output_filename = f"pca_map_{input_filename}_{unique_id}.png"
-        output_path = os.path.join(output_dir, output_filename)
-        cv2.imwrite(output_path, text_img)
+            input_filename = Path(image_path).stem
+            unique_id = str(uuid.uuid4())[:8]
+            output_filename = f"pca_map_{input_filename}_{unique_id}.png"
+            output_path = os.path.join(output_dir, output_filename)
+            cv2.imwrite(output_path, text_img)
 
         return {
             'score': 0.0,

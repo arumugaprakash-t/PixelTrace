@@ -138,10 +138,12 @@ class CloneAnalyzer(PixelAnalyzer):
         # Step 7: Calculate score
         score = self._calculate_score(num_clones, avg_distance, image.shape)
 
-        # Step 8: Create visualization
-        visualization_path = self._create_visualization(
-            image, keypoints, valid_clone_matches, image_path, output_dir
-        )
+        # Step 8: Create visualization (Only if output dir is provided)
+        visualization_path = None
+        if output_dir:
+            visualization_path = self._create_visualization(
+                image, keypoints, valid_clone_matches, image_path, output_dir
+            )
 
         # Step 9: Cluster analysis (find cloned regions)
         clusters = self._find_clone_clusters(clone_regions, threshold=50)
@@ -174,18 +176,20 @@ class CloneAnalyzer(PixelAnalyzer):
         Returns:
             Result dictionary with zero score
         """
-        # Create empty visualization
-        image = cv2.imread(image_path)
-        input_filename = Path(image_path).stem
-        unique_id = str(uuid.uuid4())[:8]
-        output_filename = f"clone_map_{input_filename}_{unique_id}.jpg"
-        output_path = os.path.join(output_dir, output_filename)
+        # Create empty visualization (Only if output dir is provided)
+        output_path = None
+        if output_dir:
+            image = cv2.imread(image_path)
+            input_filename = Path(image_path).stem
+            unique_id = str(uuid.uuid4())[:8]
+            output_filename = f"clone_map_{input_filename}_{unique_id}.jpg"
+            output_path = os.path.join(output_dir, output_filename)
 
-        # Add text to indicate no clones found
-        text_img = image.copy()
-        cv2.putText(text_img, "No Clone Detection", (50, 50),
-                   cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
-        cv2.imwrite(output_path, text_img)
+            # Add text to indicate no clones found
+            text_img = image.copy()
+            cv2.putText(text_img, "No Clone Detection", (50, 50),
+                       cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+            cv2.imwrite(output_path, text_img)
 
         return {
             'score': 0.0,

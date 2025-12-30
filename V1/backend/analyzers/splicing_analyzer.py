@@ -222,8 +222,10 @@ class SplicingAnalyzer(PixelAnalyzer):
         # Calculate score (average manipulation probability)
         score = float(np.mean(heatmap_resized))
 
-        # Generate visualization
-        heatmap_path = self._generate_heatmap(image, heatmap_resized, output_dir)
+        # Generate visualization (Only if output dir is provided)
+        heatmap_path = None
+        if output_dir:
+            heatmap_path = self._generate_heatmap(image, heatmap_resized, output_dir)
 
         # Interpretation
         interpretation = self._interpret_score(score, heatmap_resized)

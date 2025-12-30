@@ -251,16 +251,18 @@ class NoiseAnalyzer(PixelAnalyzer):
         # Apply color map (jet colormap: blue=low, red=high)
         heatmap = cv2.applyColorMap(variance_normalized, cv2.COLORMAP_JET)
 
-        # Generate unique filename
-        input_filename = Path(image_path).stem
-        unique_id = str(uuid.uuid4())[:8]
-        output_filename = f"noise_map_{input_filename}_{unique_id}.png"
-        output_path = os.path.join(output_dir, output_filename)
+        if output_dir:
+            # Generate unique filename
+            input_filename = Path(image_path).stem
+            unique_id = str(uuid.uuid4())[:8]
+            output_filename = f"noise_map_{input_filename}_{unique_id}.png"
+            output_path = os.path.join(output_dir, output_filename)
 
-        # Save heatmap
-        cv2.imwrite(output_path, heatmap)
-
-        return output_path
+            # Save heatmap
+            cv2.imwrite(output_path, heatmap)
+            return output_path
+        
+        return None
 
     def _interpret_score(self, score: float, suspicious_percentage: float,
                         max_deviation: float) -> str:

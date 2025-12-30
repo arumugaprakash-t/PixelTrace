@@ -75,13 +75,14 @@ class PixelTraceEngine:
             raise TypeError("Analyzer must inherit from PixelAnalyzer")
         self.analyzers.append(analyzer)
 
-    def run_full_scan(self, image_path: str, output_folder: str = "./output") -> Dict:
+    def run_full_scan(self, image_path: str, output_folder: str = "./output", save_artifacts: bool = True) -> Dict:
         """
         Execute a comprehensive forensic scan using all registered analyzers.
 
         Args:
             image_path: Path to the image file to analyze
-            output_folder: Directory to store analysis results and artifacts
+            output_folder: Directory to store analysis results and artifacts (if save_artifacts=True)
+            save_artifacts: Whether to write images/reports to disk (default: True)
 
         Returns:
             Dictionary containing aggregated results from all analyzers
@@ -92,8 +93,12 @@ class PixelTraceEngine:
         # Validate image first
         ImageLoader.validate_image_path(image_path)
 
-        # Create output folder if it doesn't exist
-        ImageLoader.ensure_output_dir(output_folder)
+        # Create output folder ONLY if saving artifacts
+        if save_artifacts:
+            ImageLoader.ensure_output_dir(output_folder)
+        
+        # If not saving artifacts, pass None as output_folder to analyzers
+        effective_output_folder = output_folder if save_artifacts else None
 
         # Get image metadata
         image_info = ImageLoader.get_image_info(image_path)
@@ -103,7 +108,7 @@ class PixelTraceEngine:
             'scan_metadata': {
                 'timestamp': datetime.now().isoformat(),
                 'image_path': os.path.abspath(image_path),
-                'output_folder': os.path.abspath(output_folder),
+                'output_folder': os.path.abspath(output_folder) if save_artifacts else None,
                 'total_analyzers': len(self.analyzers)
             },
             'image_info': image_info,
@@ -126,7 +131,7 @@ class PixelTraceEngine:
             print(f"[*] Running {analyzer_name}...")
 
             try:
-                result = analyzer.scan(image_path, output_folder)
+                result = analyzer.scan(image_path, effective_output_folder)
                 results['analyzer_results'].append(result)
                 scores.append(result['score'])
 
@@ -181,10 +186,14 @@ class PixelTraceEngine:
                 'recommendation': 'Unable to analyze image'
             }
 
-        # Save report to JSON
-        report_path = os.path.join(output_folder, 'trace_report.json')
-        with open(report_path, 'w', encoding='utf-8') as f:
-            json.dump(results, f, indent=2, ensure_ascii=False)
+        # Save report to JSON (Only if artifacts enabled)
+        if save_artifacts:
+            report_path = os.path.join(output_folder, 'trace_report.json')
+            with open(report_path, 'w', encoding='utf-8') as f:
+                json.dump(results, f, indent=2, ensure_ascii=False)
+            print(f"\nReport saved to: {report_path}\n")
+        else:
+            print("\n[Artifacts Disabled] Skipping report generation.\n")
 
         print(f"\n{'='*60}")
         print(f"UNIFIED VERDICT")
@@ -198,7 +207,7 @@ class PixelTraceEngine:
         print(f"\n{'='*60}")
         print(f"Legacy Average Score: {results['summary']['overall_score']:.3f}")
         print(f"{'='*60}")
-        print(f"\nReport saved to: {report_path}\n")
+
 
         return results
 

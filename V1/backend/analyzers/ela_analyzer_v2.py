@@ -153,8 +153,11 @@ class ELAAnalyzerV2(PixelAnalyzer):
                 regional_variance=regional_variance
             )
 
-            # Save the ELA heatmap
-            ela_image.save(output_path)
+            # Save the ELA heatmap (Only if output dir is provided)
+            if output_dir:
+                ela_image.save(output_path)
+            else:
+                output_path = None
 
             return {
                 'score': float(score),
